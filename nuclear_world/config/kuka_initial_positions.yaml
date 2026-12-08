@@ -1,0 +1,10 @@
+# Posa di osservazione (= observe_q in pick_place.yaml): camera 38 cm sopra il disco
+# era [0.0, 0.546, 0.0, -0.826, 0.0, 1.770, 0.0]
+initial_positions:
+  joint_a1: -0.369
+  joint_a2: 0.215
+  joint_a3: 0.511
+  joint_a4: -0.974
+  joint_a5: -0.114
+  joint_a6: 1.976
+  joint_a7: -3.054

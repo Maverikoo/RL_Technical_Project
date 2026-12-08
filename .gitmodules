@@ -1,0 +1,6 @@
+[submodule "ros2_fra2mo"]
+	path = ros2_fra2mo
+	url = https://github.com/RoboticsLab2025/ros2_fra2mo
+[submodule "ros2_iiwa"]
+	path = ros2_iiwa
+	url = https://github.com/RoboticsLab2025/ros2_iiwa

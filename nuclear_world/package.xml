@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nuclear_world</name>
+  <version>0.0.1</version>
+  <description>Pacchetto per il progetto finale robotics lab</description>
+
+  <maintainer email="root@todo.todo">root</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>kdl_parser</depend>
+  <depend>orocos_kdl_vendor</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <depend>geometry_msgs</depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <!-- Per il coordinatore (scripts/coordinator.py) -->
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>ros2_fra2mo</exec_depend>
+  <exec_depend>iiwa_description</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <!-- 
+  Dipendenze per installazione ex novo
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+   -->
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,20 @@
+# Parametri del coordinatore (coordinate nel frame del MONDO di Gazebo)
+coordinator:
+  ros__parameters:
+    use_sim_time: true
+    n_rounds: 4
+    drum_capacity: 2
+    world_name: nuclear_cell
+    # punti di partenza del fra2mo: x, y, yaw (a gruppi di 3); i quadrati blu nel mondo
+    start_points: [7.0, 0.0, 3.14159,
+                   6.5, 2.8, 3.14159,
+                   6.5, -2.8, 3.14159,
+                   4.8, 3.0, 3.14159]
+    kuka_stop: [0.55, 0.0, 3.14159]        # dove si ferma il fra2mo davanti al KUKA
+    map_origin_in_world: [7.0, 0.0, 3.14159]  # origine della mappa SLAM vista dal mondo
+    tray_top_z: 0.264
+    disk_height: 0.12
+    drum_speed: 0.2                        # m/s lungo il nastro
+    drum_travel: 3.35                      # m, usato solo per il timeout di sicurezza
+    drum_stop_x: -2.6                      # il fusto si ferma qui (fine del nastro, che va da x = -2.75 a 0.25)
+    seed: -1                               # -1 = sequenza casuale diversa ogni volta

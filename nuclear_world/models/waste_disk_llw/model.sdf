@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <!-- Disco di rifiuti compattati LLW in scala 0.4 (reale: 30 cm x 46 cm, pieno).
+       Qui: altezza 0.12 m, diametro 0.184 m, massa 1.0 kg (in simulazione leggero: il vero pesa oltre 100 kg).
+       Tag ArUco id 1 (dizionario ARUCO_ORIGINAL) sulla faccia superiore, letto dalla camera del KUKA.
+       Immagine del tag copiata da ros2_fra2mo/models/marker_0/material/textures/ar_tag_1.png -->
+  <model name="waste_disk_llw">
+    <link name="link">
+      <inertial>
+        <mass>1.0</mass>
+        <inertia><ixx>0.003316</ixx><iyy>0.003316</iyy><izz>0.004232</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.092</radius><length>0.12</length></cylinder></geometry>
+      </collision>
+      <visual name="body">
+        <geometry><cylinder><radius>0.092</radius><length>0.12</length></cylinder></geometry>
+        <material><ambient>0.1 0.6 0.1 1</ambient><diffuse>0.1 0.6 0.1 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <visual name="tag">
+        <pose>0 0 0.0605 0 0 0</pose>
+        <geometry><plane><normal>0 0 1</normal><size>0.09 0.09</size></plane></geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+          <pbr><metal><albedo_map>model://waste_disk_llw/materials/textures/ar_tag_1.png</albedo_map></metal></pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

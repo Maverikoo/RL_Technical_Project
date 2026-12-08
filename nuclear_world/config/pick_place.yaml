@@ -1,0 +1,48 @@
+# Parametri del nodo kuka_pick_place (metri, radianti).
+# Le quote sono rispetto al mondo; la base del KUKA e' in (0, 0, 0).
+kuka_pick_place:
+  ros__parameters:
+    use_sim_time: true
+
+    # Catena KDL: dal frame del mondo al punto di presa della ventosa
+    base_link: "world"
+    tip_link: "gripper_tcp"
+
+    # Posa di osservazione (= posa iniziale): camera sopra il disco, ventosa in basso
+    observe_q: [-0.369, 0.215, 0.511, -0.974, -0.114, 1.976, -3.054]  # camera 38 cm sopra il disco in (0.55, 0); era [0.0, 0.546, 0.0, -0.826, 0.0, 1.770, 0.0]
+
+    # Posizione del disco dalla camera (tag ArUco portato nel frame del mondo con le TF).
+    # Se il tag non c'e' o e' piu' vecchio di aruco_max_age secondi, si usano pick_xy e disk_top_z.
+    use_aruco: true
+    aruco_max_age: 2.0
+    world_frame: "world"
+
+    # Ricerca del tag se non e' visibile dalla posa di osservazione:
+    # coppie (dx, dy) [m] rispetto a pick_xy; la camera guarda in basso alla quota search_z
+    # (quota del punto di presa della ventosa) e aspetta search_wait secondi in ogni posa.
+    search_offsets: [0.12, 0.0,  -0.12, 0.0,  0.0, 0.12,  0.0, -0.12,
+                     0.10, 0.10,  0.10, -0.10,  -0.10, 0.10,  -0.10, -0.10]
+    search_z: 0.684        # era 0.554: camera piu in alto, vede una zona piu grande
+    search_wait: 1.0
+    camera_offset: 0.10        # (era 0.06) distanza camera - ventosa (camera_joint in kuka.urdf.xacro)
+
+    # Punto di presa fisso (di riserva): disco sul vassoio del fra2mo fermo con il centro in (0.55, 0)
+    pick_xy: [0.55, 0.0]
+    disk_top_z: 0.384          # vassoio 0.264 + disco 0.12
+    approach_height: 0.10      # quanto sopra il disco si ferma prima di scendere
+
+    # Fusti (centro) e quota del bordo
+    drum_llw_xy: [0.0, 0.45]
+    drum_ilw_xy: [0.0, -0.45]
+    drum_rim_z: 0.50           # nastro 0.10 + fusto 0.40
+    disk_height: 0.12
+    release_clearance: 0.03    # fondo del disco 3 cm sopra il bordo quando si sgancia
+    place_approach: 0.02       # quanto piu' in alto arriva prima di scendere sul fusto
+    lift_radius: 0.40          # dopo la presa il disco viene avvicinato alla base...
+    transfer_z: 0.68           # ...e sollevato a questa quota (fondo del disco sopra il bordo)
+
+    # Movimento
+    max_joint_speed: 0.6       # rad/s, per calcolare la durata dei movimenti
+    min_move_time: 1.5         # s
+    arrival_tolerance: 0.03    # rad
+    arrival_timeout: 15.0      # s (tempo simulato)

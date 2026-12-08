@@ -1,0 +1,8 @@
+# Parametri del nodo aruco_detector
+aruco_detector:
+  ros__parameters:
+    use_sim_time: true
+    marker_size: 0.09                  # lato del tag sul disco [m]
+    dictionary: DICT_ARUCO_ORIGINAL
+    llw_ids: [490]                       # tag dei dischi LLW (waste_disk_llw)
+    ilw_ids: [790]                       # tag dei dischi ILW (waste_disk_ilw)

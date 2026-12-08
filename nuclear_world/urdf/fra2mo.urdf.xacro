@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fra2mo">
+  <xacro:include filename="$(find ros2_fra2mo)/urdf/fra2mo_base_macro.xacro"/>
+  <xacro:include filename="$(find ros2_fra2mo)/urdf/lidar_gazebo_macro.xacro"/>
+
+  <xacro:fra2mo_base/>
+  <xacro:lidar_gazebo_sensor parent="lidar_link"/>
+
+  <xacro:property name="tray_z" value="0.20"/>      
+  <xacro:property name="tray_r" value="0.11"/>
+  <xacro:property name="tray_t" value="0.01"/>
+  <xacro:property name="post_xy" value="0.06"/>     
+  <xacro:property name="post_bottom" value="0.13"/> 
+
+  <link name="tray_link">
+    <!-- piano -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${tray_r}" length="${tray_t}"/></geometry>
+      <material name="tray_gray"><color rgba="0.7 0.7 0.7 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="${tray_r}" length="${tray_t}"/></geometry>
+    </collision>
+    <xacro:macro name="tray_post" params="x y">
+      <visual>
+        <origin xyz="${x} ${y} ${-(tray_z - post_bottom)/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.006" length="${tray_z - post_bottom}"/></geometry>
+        <material name="tray_gray"/>
+      </visual>
+    </xacro:macro>
+    <xacro:tray_post x="${post_xy}"  y="${post_xy}"/>
+    <xacro:tray_post x="${post_xy}"  y="${-post_xy}"/>
+    <xacro:tray_post x="${-post_xy}" y="${post_xy}"/>
+    <xacro:tray_post x="${-post_xy}" y="${-post_xy}"/>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.2"/>
+      <inertia ixx="${0.2*(3*tray_r*tray_r + tray_t*tray_t)/12}" ixy="0" ixz="0"
+               iyy="${0.2*(3*tray_r*tray_r + tray_t*tray_t)/12}" iyz="0" izz="${0.2*tray_r*tray_r/2}"/>
+    </inertial>
+  </link>
+  <joint name="tray_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="tray_link"/>
+    <origin xyz="0 0 ${tray_z}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="tray_top"/>
+  <joint name="tray_top_joint" type="fixed">
+    <parent link="tray_link"/>
+    <child link="tray_top"/>
+    <origin xyz="0 0 ${tray_t/2}" rpy="0 0 0"/>
+  </joint>
+
+</robot>

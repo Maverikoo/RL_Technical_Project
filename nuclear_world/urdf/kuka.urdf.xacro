@@ -1,0 +1,165 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="iiwa">
+
+    <!-- use_sim e use_fake_hardware vengono letti dentro iiwa.r2c_hardware.xacro -->
+    <xacro:arg name="use_sim" default="true" />
+    <xacro:arg name="use_fake_hardware" default="false" />
+    <xacro:arg name="prefix" default="" />
+    <xacro:arg name="command_interface" default="position" />
+    <xacro:arg name="initial_positions_file" default="$(find nuclear_world)/config/kuka_initial_positions.yaml" />
+    <xacro:arg name="base_frame_file" default="$(find nuclear_world)/config/kuka_base_frame.yaml" />
+
+    <xacro:include filename="$(find iiwa_description)/urdf/iiwa.urdf.xacro" />
+    <xacro:include filename="$(find iiwa_description)/ros2_control/iiwa.r2c_hardware.xacro" />
+
+    <link name="world"/>
+    <gazebo reference="world">
+        <static>true</static>
+    </gazebo>
+
+    <xacro:property name="base_frame" value="${xacro.load_yaml('$(arg base_frame_file)')['base_frame']}"/>
+    <xacro:iiwa parent="world" prefix="$(arg prefix)">
+        <origin xyz="${base_frame['x']} ${base_frame['y']} ${base_frame['z']}"
+            rpy="${base_frame['roll']} ${base_frame['pitch']} ${base_frame['yaw']}" />
+    </xacro:iiwa>
+
+    <!-- Hardware ros2_control: in simulazione usa ign_ros2_control/IgnitionSystem -->
+    <xacro:iiwa_r2c_hardware
+        name="iiwaRobot" prefix="$(arg prefix)"
+        robot_ip="0.0.0.0" robot_port="30200"
+        command_interface="$(arg command_interface)"
+        initial_positions_file="$(arg initial_positions_file)"
+        use_sim="true" use_fake_hardware="false"
+        />
+
+    <gazebo>
+      <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+        <ros>
+          <namespace>/kuka</namespace>
+        </ros>
+        <robot_param_node>robot_state_publisher</robot_param_node>
+        <parameters>$(find nuclear_world)/config/kuka_controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+
+    <gazebo reference="$(arg prefix)link_7">
+      <material>Gazebo/Gray</material>
+    </gazebo>
+
+    <xacro:macro name="box_inertia" params="m x y z">
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0" iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/>
+    </xacro:macro>
+
+    <link name="$(arg prefix)gripper_link">
+      <visual>
+        <origin xyz="0 0 0.035" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.025" length="0.07"/></geometry>
+        <material name="dark"><color rgba="0.2 0.2 0.2 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.035" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.025" length="0.07"/></geometry>
+      </collision>
+      <visual>
+        <origin xyz="0 0 0.08" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.04" length="0.02"/></geometry>
+        <material name="orange"><color rgba="0.9 0.5 0.1 1"/></material>
+      </visual>
+      <inertial>
+        <origin xyz="0 0 0.04" rpy="0 0 0"/>
+        <mass value="0.3"/>
+        <xacro:box_inertia m="0.3" x="0.08" y="0.08" z="0.09"/>
+      </inertial>
+    </link>
+    <joint name="$(arg prefix)gripper_joint" type="fixed">
+      <parent link="$(arg prefix)tool0"/>
+      <child link="$(arg prefix)gripper_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Punto di presa (TCP): la faccia della coppa, 9 cm dopo la flangia.
+         E' il frame da usare nella cinematica inversa: va portato sulla faccia superiore del disco. -->
+    <link name="$(arg prefix)gripper_tcp"/>
+    <joint name="$(arg prefix)gripper_tcp_joint" type="fixed">
+      <parent link="$(arg prefix)gripper_link"/>
+      <child link="$(arg prefix)gripper_tcp"/>
+      <origin xyz="0 0 0.09" rpy="0 0 0"/>
+    </joint>
+
+    <!-- =========================================================== CAMERA
+         Camera sul lato della ventosa, guarda nella stessa direzione della ventosa (asse z di tool0).
+         In Gazebo una camera guarda lungo il suo asse x: per questo pitch = -90 gradi. -->
+    <link name="$(arg prefix)camera_link">
+      <visual>
+        <geometry><box size="0.02 0.04 0.02"/></geometry>
+        <material name="blue"><color rgba="0.1 0.2 0.8 1"/></material>
+      </visual>
+      <inertial>
+        <mass value="0.05"/>
+        <xacro:box_inertia m="0.05" x="0.02" y="0.04" z="0.02"/>
+      </inertial>
+    </link>
+    <joint name="$(arg prefix)camera_joint" type="fixed">
+      <parent link="$(arg prefix)gripper_link"/>
+      <child link="$(arg prefix)camera_link"/>
+      <origin xyz="0.10 0 0.01" rpy="0 -1.5708 0"/>  <!-- era 0.06: a 6 cm la ventosa copriva meta immagine -->
+    </joint>
+
+    
+    <link name="$(arg prefix)camera_optical_frame"/>
+    <joint name="$(arg prefix)camera_optical_joint" type="fixed">
+      <parent link="$(arg prefix)camera_link"/>
+      <child link="$(arg prefix)camera_optical_frame"/>
+      <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+    </joint>
+
+    <gazebo reference="$(arg prefix)camera_link">
+      <sensor name="kuka_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <topic>/kuka/camera/image</topic>
+        <ignition_frame_id>$(arg prefix)camera_optical_frame</ignition_frame_id>
+        <camera>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.02</near>
+            <far>5.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+
+    <!-- ======================================================= AGGANCI VENTOSA
+         Un DetachableJoint per ogni disco (disk_1 ... disk_4) sul link_7
+         (in Gazebo ventosa e camera sono fuse nel link_7).
+         In Fortress il plugin aggancia il disco appena compare: chi lo fa comparire
+         deve mandare subito lo sgancio (/kuka/gripper/detach_N); la ventosa lo
+         riaggancia a comando (/kuka/gripper/attach_N) al momento della presa.
+         Stesso approccio della repo cristy-mc/technical_project (Apache 2.0). -->
+    <xacro:macro name="gripper_attach" params="n">
+      <gazebo>
+        <plugin filename="ignition-gazebo-detachable-joint-system"
+                name="ignition::gazebo::systems::DetachableJoint">
+          <parent_link>$(arg prefix)link_7</parent_link>
+          <child_model>disk_${n}</child_model>
+          <child_link>link</child_link>
+          <attach_topic>/kuka/gripper/attach_${n}</attach_topic>
+          <detach_topic>/kuka/gripper/detach_${n}</detach_topic>
+          <output_topic>/kuka/gripper/state_${n}</output_topic>
+          <suppress_child_warning>true</suppress_child_warning>
+        </plugin>
+      </gazebo>
+    </xacro:macro>
+    <xacro:gripper_attach n="1"/>
+    <xacro:gripper_attach n="2"/>
+    <xacro:gripper_attach n="3"/>
+    <xacro:gripper_attach n="4"/>
+
+</robot>
