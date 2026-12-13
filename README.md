@@ -77,3 +77,9 @@ RL_Technical_Project/
 ├── ros2_fra2mo/                   # submodule: fra2mo package from the course
 └── ros2_iiwa/                     # submodule: KUKA iiwa packages from the course
 ```
+
+## 6. Mission video
+
+[![Mission video](https://img.youtube.com/vi/OmWCttL3ktA/hqdefault.jpg)](https://youtu.be/OmWCttL3ktA)
+
+Full mission run (4 disks) on YouTube: https://youtu.be/OmWCttL3ktA
